@@ -20,7 +20,7 @@ module.exports = {
 				`The Hat Man was created by the team at [BiggerHat.Net](${pageUrl('/tos')}) and looks up info for The Other Side.`,
 				'',
 				'**Game Data**',
-				'`/unit <name>` — A unit: stats, abilities and actions for each side',
+				'`/unit <name>` — The card for a unit, both sides',
 				'`/asset <name>` — An asset and its abilities',
 				'`/stratagem <name>` — A stratagem and its tactical cost',
 				'`/action <name>` — An action and its triggers',
