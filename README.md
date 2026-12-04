@@ -12,7 +12,7 @@ same for Malifaux, and is built the same way.
 
 | Command | Aliases | What it does |
 |---|---|---|
-| `unit` | | A unit: scrip cost, allegiances and rules, and for each side its stats, abilities, actions and triggers |
+| `unit` | | A unit with its combined card image: scrip cost, allegiances and rules, and for each side its stats, abilities, actions and triggers |
 | `asset` | | An asset: scrip cost, disable/scrap counts, allegiances and abilities |
 | `stratagem` | `strat` | A stratagem: tactical cost, effect and who it belongs to |
 | `action`, `ability`, `trigger` | | An action with its triggers, an ability, a trigger and its timing |
