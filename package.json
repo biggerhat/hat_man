@@ -1,0 +1,34 @@
+{
+  "name": "hat_man",
+  "version": "1.0.0",
+  "description": "The Hat Man: a Discord bot for The Other Side, powered by BiggerHat.net",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/biggerhat/hat_man.git"
+  },
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "deploy": "node deploy-commands.js",
+    "update": "bash deploy/forge.sh",
+    "pm2:start": "pm2 start pm2.config.js",
+    "pm2:restart": "pm2 restart hat_man",
+    "pm2:logs": "pm2 logs hat_man",
+    "lint": "eslint .",
+    "test": "node --test"
+  },
+  "author": "biggerhat",
+  "license": "ISC",
+  "dependencies": {
+    "discord.js": "^14.21.0",
+    "dotenv": "^18.0.10"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.15.0"
+  }
+}

@@ -1,0 +1,11 @@
+node_modules/
+.env
+.env.*
+!.env.example
+config.json
+.idea/
+.vscode/
+.claude/settings.local.json
+*.log
+logs/
+.DS_Store
