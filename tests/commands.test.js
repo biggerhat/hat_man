@@ -42,13 +42,21 @@ const dokkaebi = {
 	special_unit_rules: [{ name: 'Fireteam' }],
 };
 
-test('unit: one match shows both sides with stats, abilities, actions and triggers, and links the sculpt page', async () => {
+test('unit: a unit with a card image shows only the title, link and combined card image', async () => {
 	const calls = mockFetch([{ body: { data: [dokkaebi] } }]);
 	const embed = await unit.execute('Dokkaebi');
 	assert.match(calls[0].url, /\/api\/v1\/tos\/units\?search=Dokkaebi&per_page=25$/);
 	assert.equal(embed.data.title, 'Dokkaebi');
 	assert.equal(embed.data.url, 'https://biggerhat.net/tos/units/dokkaebi-front-aBcD');
 	assert.equal(embed.data.image.url, 'https://biggerhat.net/storage/tos/sculpts/dok-combined.jpg');
+	assert.equal(embed.data.description, undefined);
+	assert.equal(embed.data.fields, undefined);
+});
+
+test('unit: without any image it falls back to the text: both sides with stats, abilities, actions and triggers', async () => {
+	mockFetch([{ body: { data: [{ ...dokkaebi, sculpts: [] }] } }]);
+	const embed = await unit.execute('Dokkaebi');
+	assert.equal(embed.data.image, undefined);
 	assert.match(embed.data.description, /\*\*4 scrip\*\* · Kimon · Fireteam/);
 	const f = fields(embed);
 	assert.match(f.Glory, /Speed 6 · Defense 6 · Willpower 6 · Armor 8/);
@@ -61,6 +69,7 @@ test('unit: one match shows both sides with stats, abilities, actions and trigge
 test('unit: a long unit never breaks Discord field limits', async () => {
 	const big = {
 		...dokkaebi,
+		sculpts: [],
 		sides: [{
 			...dokkaebi.sides[0],
 			abilities: Array.from({ length: 30 }, (_, i) => ({ name: `Ability ${i}`, body: 'x'.repeat(200) })),

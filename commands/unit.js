@@ -21,6 +21,24 @@ function sideFields(side) {
 	return fields;
 }
 
+/** The text version of a unit, used only when it has no card image to show. */
+function withText(embed, unit) {
+	const meta = [
+		unit.restriction_label ? `${unit.restriction_label} only` : null,
+		...(unit.allegiances || []).map((a) => a.name),
+		...(unit.special_unit_rules || []).map((r) => r.name),
+	].filter(Boolean);
+	const description = [
+		`**${unit.scrip} scrip**${meta.length ? ` · ${meta.join(' · ')}` : ''}`,
+		unit.tactics ? `Tactics: ${clean(unit.tactics)}` : null,
+		unit.description ? clean(unit.description) : null,
+	].filter(Boolean).join('\n');
+	embed.setDescription(clip(description, 4096));
+	const fields = (unit.sides || []).flatMap(sideFields).slice(0, 25);
+	if (fields.length) embed.addFields(fields);
+	return embed;
+}
+
 module.exports = {
 	name: 'unit',
 	aliases: [],
@@ -34,29 +52,14 @@ module.exports = {
 		return lookup('units', search, {
 			line: (u) => `[${title(u)}](${unitUrl(u)})${u.scrip ? ` · ${u.scrip} scrip` : ''}`,
 			build(unit) {
-				const meta = [
-					unit.restriction_label ? `${unit.restriction_label} only` : null,
-					...(unit.allegiances || []).map((a) => a.name),
-					...(unit.special_unit_rules || []).map((r) => r.name),
-				].filter(Boolean);
-				const description = [
-					`**${unit.scrip} scrip**${meta.length ? ` · ${meta.join(' · ')}` : ''}`,
-					unit.tactics ? `Tactics: ${clean(unit.tactics)}` : null,
-					unit.description ? clean(unit.description) : null,
-				].filter(Boolean).join('\n');
-
 				const embed = new EmbedBuilder()
 					.setColor(EMBED_COLOR)
 					.setTitle(title(unit))
-					.setURL(unitUrl(unit))
-					.setDescription(clip(description, 4096));
+					.setURL(unitUrl(unit));
 				const sculpts = unit.sculpts || [];
 				const image = imageUrl(sculpts.find((s) => s.combination_image)?.combination_image ?? sculpts.find((s) => s.front_image)?.front_image);
-				if (image) embed.setImage(image);
-
-				const fields = (unit.sides || []).flatMap(sideFields).slice(0, 25);
-				if (fields.length) embed.addFields(fields);
-				return embed;
+				if (image) return embed.setImage(image);
+				return withText(embed, unit);
 			},
 		});
 	},
