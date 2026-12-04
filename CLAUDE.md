@@ -4,7 +4,7 @@ Guidance for Claude Code in this repository.
 
 ## Overview
 
-The Hat Man (repo: hat_man) is a Discord bot that queries the BiggerHat.net v1 TOS API (`/api/v1/tos/`) for The Other Side tabletop game information. It is the sibling of `../hat_golem` (Malifaux) and follows its conventions: slash commands plus `@mention` text commands (and the `!` prefix only when `MESSAGE_CONTENT_INTENT=true`). The API source is in the `biggerhat_v3` repository (`routes/api_v1.php`, `app/Http/Resources/API/V1/TOS`).
+The Hat Man (repo: hat_man) is a Discord bot that queries the BiggerHat.net v1 TOS API (`/api/v1/tos/`) for The Other Side tabletop game information. It is the sibling of `../hat_golem` (Malifaux) and follows its conventions: slash commands plus `@mention` text commands (no `!` prefix: it needs the privileged Message Content intent). The API source is in the `biggerhat_v3` repository (`routes/api_v1.php`, `app/Http/Resources/API/V1/TOS`).
 
 ## Commands
 
@@ -26,7 +26,7 @@ Web pages: units link by the **sculpt** slug (`/tos/units/{sculpt slug}`; the AP
 
 ## Configuration
 
-`.env` (see `.env.example`; `tests/deploy.test.js` fails if the README does not document each name): `DISCORD_TOKEN`, `DISCORD_CLIENT_ID`, `DISCORD_GUILD_ID`, `MESSAGE_CONTENT_INTENT`, `COMMAND_PREFIX`, `API_BASE_URL`, `SUPERVISOR_PROGRAM`. `.env` is gitignored; never commit it.
+`.env` (see `.env.example`; `tests/deploy.test.js` fails if the README does not document each name): `DISCORD_TOKEN`, `DISCORD_CLIENT_ID`, `DISCORD_GUILD_ID`, `API_BASE_URL`, `SUPERVISOR_PROGRAM`. `.env` is gitignored; never commit it.
 
 No usage telemetry: Hat Golem sends heartbeats to the BiggerHat Bot Monitor, which tracks one bot, so this bot does not send any.
 

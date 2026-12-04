@@ -1,12 +1,11 @@
 # The Hat Man
 
 A Discord bot that looks up [The Other Side](https://biggerhat.net/tos) rules and unit info from the
-[BiggerHat.net](https://biggerhat.net) API. It answers slash commands, and also `@mention` commands (and an
-optional `!` prefix) in chat. It is the sibling of [Hat Golem](https://github.com/biggerhat/hat_golem), which does the
+[BiggerHat.net](https://biggerhat.net) API. It answers slash commands, and also `@mention` commands in chat. It is the sibling of [Hat Golem](https://github.com/biggerhat/hat_golem), which does the
 same for Malifaux, and is built the same way.
 
 ```
-/unit Dokkaebi            @The Hat Man unit Dokkaebi            !unit Dokkaebi
+/unit Dokkaebi            @The Hat Man unit Dokkaebi
 ```
 
 ## Commands
@@ -56,7 +55,7 @@ For production, see [Deploying on Laravel Forge](#deploying-on-laravel-forge) be
 
 In the developer portal choose **OAuth2 > URL Generator**, tick the scopes `bot` and `applications.commands`, and the permissions
 **View Channels**, **Send Messages**, **Send Messages in Threads**, **Embed Links** and **Read Message History**. No privileged
-intents are needed (the optional `!` prefix is the one exception, below).
+intents are needed.
 
 ### Configuration
 
@@ -66,8 +65,6 @@ Set these in `.env` (never commit it; `.env.example` lists the names only).
 |---|---|---|
 | `DISCORD_TOKEN` | yes | Bot token |
 | `DISCORD_CLIENT_ID` | for `npm run deploy` | Application (client) ID |
-| `MESSAGE_CONTENT_INTENT` | no | `true` enables the `!` prefix. It needs Discord's privileged Message Content intent. Without it, `@mention` and slash commands still work |
-| `COMMAND_PREFIX` | no | Prefix for message commands (default `!`) |
 | `API_BASE_URL` | no | BiggerHat base URL (default `https://biggerhat.net`) |
 | `DISCORD_GUILD_ID` | no | Register slash commands to this one server (they appear instantly) instead of globally (which can take a while). Leave it unset in production |
 | `SUPERVISOR_PROGRAM` | server only | The Forge process name (`daemon-<id>`) that `npm run update` restarts |

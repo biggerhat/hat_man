@@ -9,25 +9,20 @@ const { sendPaginated } = require('./lib/paginator');
 const log = require('./lib/logger');
 
 const token = process.env.DISCORD_TOKEN;
-const prefix = process.env.COMMAND_PREFIX || '!';
 
 if (!token) {
 	log.error('DISCORD_TOKEN is required. Set it in .env or as an environment variable.');
 	process.exit(1);
 }
 
-// Messages that @mention the bot (and DMs) always include their content, so mention commands only
-// need the non-privileged GuildMessages intent. The `!` prefix needs the privileged Message Content
-// intent, which Discord rarely approves for bots that have slash commands, so it stays opt-in.
-const messageContent = process.env.MESSAGE_CONTENT_INTENT === 'true';
+// Messages that @mention the bot (and DMs) always include their content, so mention commands only need the
+// non-privileged GuildMessages intent. There is no prefix command: it would need the privileged Message Content intent.
+// Replies can echo user text, so nothing the bot sends may ping anyone ("@everyone" in a search term).
+const client = new Client({
+	intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages],
+	allowedMentions: { parse: [], repliedUser: false },
+});
 
-const intents = [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages];
-if (messageContent) intents.push(GatewayIntentBits.MessageContent);
-else log.info('MESSAGE_CONTENT_INTENT is not "true"; text commands work via @mention only (no "!" prefix)');
-
-// Never let a message the bot sends ping anyone. Replies can echo user text, and "@everyone" in a search
-// term must not turn the bot into a mass-ping tool.
-const client = new Client({ intents, allowedMentions: { parse: [], repliedUser: false } });
 
 // --- Load Commands ---
 
@@ -94,17 +89,16 @@ async function sendResult(target, result) {
 	return target.channel.send(payload);
 }
 
-// --- Text Commands (@mention, or prefix when Message Content is enabled) ---
+// --- Text Commands (@mention) ---
 
 /**
- * Returns the command text after the bot mention (or prefix), or null if the message isn't addressed
+ * Returns the command text after the bot mention, or null if the message isn't addressed
  * to the bot. "@The Hat Man unit Dokkaebi" -> "unit Dokkaebi".
  */
 function extractCommandText(message) {
 	const content = message.content.trim();
 	const mention = new RegExp(`^<@!?${client.user.id}>`).exec(content);
 	if (mention) return content.slice(mention[0].length).trim();
-	if (messageContent && content.startsWith(prefix)) return content.slice(prefix.length).trim();
 	return null;
 }
 
@@ -219,11 +213,6 @@ async function login() {
 			const waitMs = Math.max(new Date(reset[1]).getTime() - Date.now(), 0) + 5000;
 			log.warn(`Session limit reached; retrying login in ${Math.round(waitMs / 60000)} minutes`);
 			setTimeout(login, waitMs);
-			return;
-		}
-		if (/disallowed intents/i.test(err.message)) {
-			// Exiting would just make pm2 restart-loop; stay idle until the config is fixed.
-			log.error('Enable the Message Content intent in the developer portal, or unset MESSAGE_CONTENT_INTENT, then restart.');
 			return;
 		}
 		process.exit(1);

@@ -21,7 +21,7 @@ test('the Forge update script is valid bash, stops on the first error and restar
 
 test('every variable in .env.example is documented in the README', () => {
 	const names = read('.env.example').split('\n').map((line) => /^([A-Z_]+)=/.exec(line)?.[1]).filter(Boolean);
-	assert.ok(names.length >= 6);
+	assert.ok(names.length >= 4);
 	const readme = read('README.md');
 	for (const name of names) assert.ok(readme.includes(`\`${name}\``), `${name} is not in the README`);
 });
