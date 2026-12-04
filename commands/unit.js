@@ -50,8 +50,9 @@ module.exports = {
 					.setTitle(title(unit))
 					.setURL(unitUrl(unit))
 					.setDescription(clip(description, 4096));
-				const image = imageUrl(unit.sculpts?.find((s) => s.front_image)?.front_image);
-				if (image) embed.setThumbnail(image);
+				const sculpts = unit.sculpts || [];
+				const image = imageUrl(sculpts.find((s) => s.combination_image)?.combination_image ?? sculpts.find((s) => s.front_image)?.front_image);
+				if (image) embed.setImage(image);
 
 				const fields = (unit.sides || []).flatMap(sideFields).slice(0, 25);
 				if (fields.length) embed.addFields(fields);

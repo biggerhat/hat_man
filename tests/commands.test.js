@@ -35,7 +35,9 @@ const dokkaebi = {
 			side: 'standard', side_label: 'Standard', speed: 5, defense: 5, willpower: 5, armor: 7, abilities: [], actions: [],
 		},
 	],
-	sculpts: [{ slug: 'dokkaebi-front-aBcD', front_image: 'tos/sculpts/dok.jpg' }],
+	sculpts: [{
+		slug: 'dokkaebi-front-aBcD', front_image: 'tos/sculpts/dok.jpg', combination_image: 'tos/sculpts/dok-combined.jpg',
+	}],
 	allegiances: [{ name: 'Kimon' }],
 	special_unit_rules: [{ name: 'Fireteam' }],
 };
@@ -46,7 +48,7 @@ test('unit: one match shows both sides with stats, abilities, actions and trigge
 	assert.match(calls[0].url, /\/api\/v1\/tos\/units\?search=Dokkaebi&per_page=25$/);
 	assert.equal(embed.data.title, 'Dokkaebi');
 	assert.equal(embed.data.url, 'https://biggerhat.net/tos/units/dokkaebi-front-aBcD');
-	assert.equal(embed.data.thumbnail.url, 'https://biggerhat.net/storage/tos/sculpts/dok.jpg');
+	assert.equal(embed.data.image.url, 'https://biggerhat.net/storage/tos/sculpts/dok-combined.jpg');
 	assert.match(embed.data.description, /\*\*4 scrip\*\* · Kimon · Fireteam/);
 	const f = fields(embed);
 	assert.match(f.Glory, /Speed 6 · Defense 6 · Willpower 6 · Armor 8/);
@@ -88,7 +90,12 @@ test('unit: a unit with no sculpt falls back to the unit list and still answers'
 	const embed = await unit.execute('Dokkaebi');
 	assert.equal(embed.data.title, 'Dokkaebi, The Guardian');
 	assert.equal(embed.data.url, 'https://biggerhat.net/tos/units');
-	assert.equal(embed.data.thumbnail, undefined);
+	assert.equal(embed.data.image, undefined);
+});
+
+test('unit: the front image is used when a sculpt has no combined card image', async () => {
+	mockFetch([{ body: { data: [{ ...dokkaebi, sculpts: [{ slug: 'a', front_image: 'tos/sculpts/front.jpg', combination_image: null }] }] } }]);
+	assert.equal((await unit.execute('Dokkaebi')).data.image.url, 'https://biggerhat.net/storage/tos/sculpts/front.jpg');
 });
 
 test('every command returns null when nothing matches', async () => {
