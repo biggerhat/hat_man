@@ -57,6 +57,12 @@ In the developer portal choose **OAuth2 > URL Generator**, tick the scopes `bot`
 **View Channels**, **Send Messages**, **Send Messages in Threads**, **Embed Links** and **Read Message History**. No privileged
 intents are needed.
 
+The official invite link (permission value `274877991936`):
+
+```
+https://discord.com/oauth2/authorize?client_id=1578402353307062413&permissions=274877991936&integration_type=0&scope=bot+applications.commands
+```
+
 ### Configuration
 
 Set these in `.env` (never commit it; `.env.example` lists the names only).
