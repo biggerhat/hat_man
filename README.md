@@ -13,14 +13,14 @@ same for Malifaux, and is built the same way.
 | Command | Aliases | What it does |
 |---|---|---|
 | `unit` | | A unit's combined card image (both sides). A unit with no image falls back to text: scrip cost, allegiances and rules, and each side's stats, abilities, actions and triggers |
-| `asset` | | An asset: scrip cost, disable/scrap counts, allegiances and abilities |
-| `stratagem` | `strat` | A stratagem: tactical cost, effect and who it belongs to |
+| `asset` | | An asset's card image (text fallback: scrip cost, disable/scrap counts, allegiances and abilities) |
+| `stratagem` | `strat` | A stratagem's card image (text fallback: tactical cost, effect and who it belongs to) |
 | `action`, `ability`, `trigger` | | An action with its triggers, an ability, a trigger and its timing |
 | `rule` | `sur` | A special unit rule (Commander, Titan, Fireteam...) |
-| `allegiance`, `card` | `allegiancecard` | An allegiance, or an allegiance card with its abilities |
+| `allegiance`, `card` | `allegiancecard` | An allegiance, or an allegiance card's image (text fallback: its abilities) |
 | `help`, `ping`, `botstats` | | Command list, latency, server count |
 
-Results with several matches are paginated. Each user has a short cooldown (3 s) between commands, and API responses are
+Where a card image exists (units, assets, stratagems, allegiance cards) the answer is just the title and the image. Results with several matches are a paginated list. Each user has a short cooldown (3 s) between commands, and API responses are
 cached in memory for 5 minutes. Game symbols in rules text (`{pulse}`, `{T}`) are shown as words and suit emoji, because Discord
 has no icons for them.
 

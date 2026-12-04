@@ -22,12 +22,12 @@ module.exports = {
 				const embed = new EmbedBuilder()
 					.setColor(EMBED_COLOR)
 					.setTitle(stratagem.name)
-					.setURL(pageUrl(`/tos/stratagems/${stratagem.slug}`))
-					.setDescription(clip(clean(stratagem.effect) || 'No effect text.', 4096))
+					.setURL(pageUrl(`/tos/stratagems/${stratagem.slug}`));
+				const image = imageUrl(stratagem.image_path);
+				if (image) return embed.setImage(image);
+				embed.setDescription(clip(clean(stratagem.effect) || 'No effect text.', 4096))
 					.addFields({ name: 'Tactical cost', value: `${stratagem.tactical_cost}`, inline: true });
 				if (belongs(stratagem)) embed.addFields({ name: 'Belongs to', value: belongs(stratagem), inline: true });
-				const image = imageUrl(stratagem.image_path);
-				if (image) embed.setThumbnail(image);
 				return embed;
 			},
 		});

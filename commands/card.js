@@ -19,14 +19,11 @@ module.exports = {
 		return lookup('allegiance-cards', search, {
 			line: (c) => `[${c.name}](${url(c)}) · ${c.type_label}`,
 			build(card) {
-				const embed = new EmbedBuilder()
-					.setColor(EMBED_COLOR)
-					.setTitle(card.name)
-					.setURL(url(card))
-					.setDescription(clip(clean(card.body) || `[${card.name} page](${url(card)})`, 4096))
-					.addFields({ name: 'Type', value: card.type_label, inline: true });
+				const embed = new EmbedBuilder().setColor(EMBED_COLOR).setTitle(card.name).setURL(url(card));
 				const image = imageUrl(card.image_path);
-				if (image) embed.setThumbnail(image);
+				if (image) return embed.setImage(image);
+				embed.setDescription(clip(clean(card.body) || `[${card.name} page](${url(card)})`, 4096))
+					.addFields({ name: 'Type', value: card.type_label, inline: true });
 				for (const ability of (card.abilities || []).slice(0, 10)) {
 					embed.addFields({ name: clip(clean(ability.name), 256), value: clip(clean(ability.body) || '—', 1024) });
 				}

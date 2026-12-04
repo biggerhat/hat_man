@@ -115,22 +115,44 @@ test('every command returns null when nothing matches', async () => {
 	}
 });
 
-test('asset: shows cost, counts, allegiances and abilities', async () => {
-	mockFetch([{ body: { data: [{
-		name: 'Active Defenses Armor', slug: 'active-defenses-armor-riNq', scrip_cost: 2, disable_count: 1, scrap_count: null, body: null, image_path: 'tos/assets/a.jpg',
-		allegiances: [{ name: 'Abyssinia' }], abilities: [{ name: 'Prototype', body: 'May not be Attached when hiring Companies.' }],
-	}] } }]);
+const assetRecord = {
+	name: 'Active Defenses Armor', slug: 'active-defenses-armor-riNq', scrip_cost: 2, disable_count: 1, scrap_count: null, body: null, image_path: 'tos/assets/a.jpg',
+	allegiances: [{ name: 'Abyssinia' }], abilities: [{ name: 'Prototype', body: 'May not be Attached when hiring Companies.' }],
+};
+
+test('asset, stratagem and card: with an image they show just the title, link and image', async () => {
+	mockFetch([{ body: { data: [assetRecord] } }]);
+	const a = await asset.execute('active');
+	assert.equal(a.data.url, 'https://biggerhat.net/tos/assets/active-defenses-armor-riNq');
+	assert.equal(a.data.image.url, 'https://biggerhat.net/storage/tos/assets/a.jpg');
+	assert.deepEqual([a.data.description, a.data.fields], [undefined, undefined]);
+
+	api.resetForTests();
+	mockFetch([{ body: { data: [{ name: 'Disorienting Spell', slug: 's', tactical_cost: 1, effect: 'x', image_path: 'tos/stratagems/s.jpg' }] } }]);
+	const s = await stratagem.execute('disorienting');
+	assert.equal(s.data.image.url, 'https://biggerhat.net/storage/tos/stratagems/s.jpg');
+	assert.deepEqual([s.data.description, s.data.fields], [undefined, undefined]);
+
+	api.resetForTests();
+	mockFetch([{ body: { data: [{ name: 'Abyssinia', slug: 'c', type_label: 'Earth', image_path: 'tos/allegiance_cards/c.jpg', abilities: [{ name: 'A', body: 'b' }] }] } }]);
+	const c = await card.execute('abyssinia');
+	assert.equal(c.data.image.url, 'https://biggerhat.net/storage/tos/allegiance_cards/c.jpg');
+	assert.deepEqual([c.data.description, c.data.fields], [undefined, undefined]);
+});
+
+test('asset: without an image it shows cost, counts, allegiances and abilities', async () => {
+	mockFetch([{ body: { data: [{ ...assetRecord, image_path: null }] } }]);
 	const embed = await asset.execute('active');
 	const f = fields(embed);
-	assert.equal(embed.data.url, 'https://biggerhat.net/tos/assets/active-defenses-armor-riNq');
+	assert.equal(embed.data.image, undefined);
 	assert.deepEqual([f.Scrip, f.Disable, f.Scrap], ['2', '1', undefined]);
 	assert.equal(f.Allegiances, 'Abyssinia');
 	assert.match(f.Prototype, /Attached/);
 });
 
-test('stratagem: shows effect, cost and who it belongs to', async () => {
+test('stratagem: without an image it shows effect, cost and who it belongs to', async () => {
 	mockFetch([{ body: { data: [{
-		name: 'Disorienting Spell', slug: 'disorienting-spell-1vn6', tactical_cost: 1, effect: 'Name an Order.\r\n\r\nPlace back.', allegiance: null, allegiance_type_label: 'Malifaux',
+		name: 'Disorienting Spell', slug: 'disorienting-spell-1vn6', tactical_cost: 1, effect: 'Name an Order.\r\n\r\nPlace back.', image_path: null, allegiance: null, allegiance_type_label: 'Malifaux',
 	}] } }]);
 	const embed = await stratagem.execute('disorienting');
 	assert.equal(embed.data.description, 'Name an Order.\n\nPlace back.');
